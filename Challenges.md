@@ -2,7 +2,7 @@
 
 ## Upgrading Node and NPM
 
-On one of my devices, I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project; this seemed to have overwritten global installations: daily-use commands, such as `mocha` or `npm test`: `mocha`, were now having issues.
+I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project; this seemed to have overwritten global installations: daily-use commands, such as `mocha` or `npm test`: `mocha`, were now having issues.
 
 ### Mocha
 
