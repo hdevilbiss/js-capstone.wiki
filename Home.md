@@ -1,4 +1,5 @@
-Welcome to the js-capstone wiki!
+# Welcome to the js-capstone wiki!
 
-Contents
+## Contents
+1. [Challenges](https://github.com/hdevilbiss/js-capstone/wiki/Challenges)
 
