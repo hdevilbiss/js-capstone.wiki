@@ -87,8 +87,12 @@ But there's another challenge ahead: an apparent semantic error in a JavaScript 
 
 ## Same Input, Different Output from one CashRegister
 
-I was having an incredible bug where I could pass the same "cash in drawer" amount to a CashRegister, and receive $5 bills when quarters should have been given instead.
+I was having an incredible bug in my unit testing only where I could pass a given "cash in drawer" array to a CashRegister, and receive half a $5 bill instead of the expected 2 quarters.
 
-The most astounding thing is that I could pass the unit tests on freeCodeCamp, but not in my own project's unit tests. I could get the correct output in the console by running the script, transpiled and not, on Node itself. But no matter what, that final test kept failing.
+The most astounding thing is that the function passed the same test multiple times in all the other ways it had been tested: the unit tests on freeCodeCamp, in the console by running the script with Node, both transpiled, transpiled with preset, and not. But no matter what, that final test kept failing.
+
+So after a night's sleep, I realized that I could copy-paste the [original unit tests from freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp/blob/main/curriculum/challenges/english/02-javascript-algorithms-and-data-structures/javascript-algorithms-and-data-structures-projects/cash-register.md) into my own test suite to see what happened.
+
+I also had half a gut telling me that something was going wrong with the `reverse` methods that I was using on my arrays.
 
 To be continued...
