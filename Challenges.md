@@ -2,9 +2,9 @@
 
 ## Same Input, Different Output from one CashRegister
 
-I was having an incredible bug in my unit testing only where I could pass a given "cash in drawer" array to a CashRegister, and receive half a $5 bill instead of the expected 2 quarters.
+I was having an incredible bug with my Cash Register where I could pass it a "cash in drawer" array, and receive half a $5 bill as change, instead of the expected 2 quarters.
 
-The most astounding thing is that the function passed the same test multiple times in all the other ways it had been tested: the unit tests on freeCodeCamp, in the console by running the script with Node, both transpiled, transpiled with preset, and not. But no matter what, that final test kept failing.
+The most astounding thing is that the function passed the same test multiple times in all the other ways it had been tested, including the unit tests on freeCodeCamp and in the console by running the script with Node: both transpiled, transpiled with preset, and not. But no matter what, that final test kept failing.
 
 So after a night's sleep, I realized that I could copy-paste the [original unit tests from freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp/blob/main/curriculum/challenges/english/02-javascript-algorithms-and-data-structures/javascript-algorithms-and-data-structures-projects/cash-register.md) into my own test suite to see what happened.
 
@@ -14,9 +14,9 @@ Even when I had copied **exactly** the input and the expected output into my tes
 
 ### Finally a clue
 
-Finally, after re-adding some console statements, I had a clue: the "faulty" unit test was decrementing the remainingBalance in the wrong order, starting with pennies instead of hundred dollar bills. Somehow, its input array representing the drawer of cash was being flipped at the beginning of the algorithm when all the other tests were not flipping it... Somehow the cash in drawer array is being flipped as it was given to the `checkCashRegister` function, at the very top of the algorithm
+Finally, after re-adding some console statements, I had a clue: the "faulty" unit test was decrementing the `remainingBalance` in the wrong order, starting with pennies instead of hundred dollar bills. Somehow, its input array representing the drawer of cash was being flipped at the very beginning of the `checkCashRegister` algorithm. This was unique only to this test.
 
-Back to the test suite: my next suspect was the double de-structuring that I was doing in the `forEach` loop... Perhaps that was... doing... something... to flip my array?
+Hoping to find more clues, I went back to the test suite: my next suspect was the double de-structuring that I was doing in the `forEach` loop... Perhaps that was... doing... something... to flip my array?
 
 ```js
   testArr.forEach(([[price, cash, cid], expectedResult]) => {
@@ -34,7 +34,7 @@ For reference:
 
 `[[price, cash, cid], ...]`: The inner array is meant to the refer to the array containing the inputs. Note that `cid` is also an array.
 
-Alas, no... Removing the double de-structuring had no impact on the result.
+Alas, no... Removing the double de-structuring had no impact on the result: the cash in drawer array was still being flipped only for the first test.
 
 ```js
   testArr.forEach(([input, expectedResult]) => {
@@ -46,11 +46,45 @@ Alas, no... Removing the double de-structuring had no impact on the result.
   });
 ```
 
-To be continued...
+### Another clue
+
+Aha! When I comment out the "faulty" array from `testArr`, the next array in `testArr` fails. So it has something to do with being the first array in the list: it has nothing to do with each individual set of inputs and outputs.
+
+The next suspect was the very first test, before looping through `testArr`, which checks whether the function returns an object.
+
+```js
+  it(`should return an object given ${testArr[0][0]}`, () => {
+    assert.strictEqual(typeof checkCashRegister(testArr[0][0][0], testArr[0][0][1], testArr[0][0][2]), "object");
+  });
+```
+
+- `testArr[0]` = first entry in `testArr`: an array containing `[...],{status: 'OPEN', change: [['QUARTER', 0.5]]}`
+- `testArr[0][0]` = first entry in `testArr[0]`: `[19.5, 20, [["PENNY", 1.01], ... ["ONE HUNDRED", 100]]`
+- `testArr[0][0][0]` = 19.5?
+
+Let's try the same test but without the deep nesting.
+
+```js
+  it(`should return an object given ${testArr[0][0]}`, () => {
+    assert.strictEqual(typeof checkCashRegister(testArr[0][0], testArr[0][1], testArr[0][2]), "object");
+  });
+```
+
+✅ **FINALLY!** It works! All the unit tests passed!
+
+However, after all this headache, I don't think it makes sense to leave a unit test that isn't explicit. I'm going to hard-code this test instead.
+
+```js
+  it(`should return an object given ${19.5, 20, [['PENNY', 1.01],['NICKEL', 2.05],['DIME', 3.1],['QUARTER', 4.25],['ONE', 90],['FIVE', 55],['TEN', 20],['TWENTY', 60],['ONE HUNDRED', 100]]}`, () => {
+    assert.strictEqual(typeof checkCashRegister(19.5, 20, [['PENNY', 1.01],['NICKEL', 2.05],['DIME', 3.1],['QUARTER', 4.25],['ONE', 90],['FIVE', 55],['TEN', 20],['TWENTY', 60],['ONE HUNDRED', 100]]), "object");
+  });
+```
 
 ## Upgrading Node 14 and NPM 6
 
-I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project; this seemed to have overwritten global installations: daily-use commands, such as `mocha` or `npm test`: `mocha`, were now having issues.
+I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project. Why? Well... `npm` was telling me to every single day... Why didn't I research the ramifications of updating before updating...? Well... let's just say I won't do it again.
+
+The global `npm` update seemed to have overwritten global installations: daily-use commands, such as `mocha` or `npm test`: `mocha`, were now having issues.
 
 ### Mocha
 
