@@ -82,7 +82,7 @@ However, after all this headache, I don't think it makes sense to leave a unit t
 
 ## Upgrading Node 14 and NPM 6
 
-I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project. Why? Well... `npm` was telling me to every single day... Why didn't I research the ramifications of updating before updating...? Well... let's just say I won't do it again.
+I upgraded my global npm from 6.14.x to 7.x and Node from 14.x to 15.x mid-project. Why? Well... `npm` was telling me to every single day... Why didn't I research the potential drawbacks of updating before updating...? Well... let's just say I won't do it again.
 
 The global `npm` update seemed to have overwritten global installations: daily-use commands, such as `mocha` or `npm test`: `mocha`, were now having issues.
 
